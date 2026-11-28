@@ -1,0 +1,19 @@
+<script>
+    (() => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const root = document.documentElement;
+        root.classList.add('has-site-loading', 'is-site-loading');
+
+        function finish() {
+            clearTimeout(fallback);
+            root.classList.remove('is-site-loading');
+            setTimeout(() => root.classList.remove('has-site-loading'), 250);
+        }
+
+        // 不等待图片、评论或 CDN；若页面解析受阻，遮罩也能自行退出。
+        const fallback = setTimeout(finish, 1000);
+        document.addEventListener('DOMContentLoaded', () => {
+            if (root.classList.contains('is-site-loading')) finish();
+        }, { once: true });
+    })();
+</script>

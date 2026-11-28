@@ -702,16 +702,14 @@ h1, h2, h3, h4 {
 }
 
 // =============================================
-// 25. 页面入场动画（CSS 淡入上浮，缓解页面切换僵硬感）
+// 25. 页面入场只做淡入，避免给内部元素建立临时的定位坐标系。
 // =============================================
 @keyframes page-fade-in {
     from {
         opacity: 0;
-        transform: translateY(6px);
     }
     to {
         opacity: 1;
-        transform: none;
     }
 }
 
@@ -764,35 +762,41 @@ h1, h2, h3, h4 {
 }
 
 /* ============================================================
-   26. 加载动画 —— 樱花粉模糊背景 + 像素黑云下雨 + 像素小人淋雨
+   26. 加载动画 —— 樱花粉背景 + 像素黑云下雨 + 像素小人淋雨
    ============================================================ */
 
-// 全屏遮罩：粉红渐变 + 模糊（相机未对焦感），加载完成后"对焦"消失
+// 只在启用了入场脚本时显示；就绪后只淡出，不重绘整屏模糊。
 #site-loading {
     position: fixed;
     inset: 0;
     z-index: 10000;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     background: radial-gradient(ellipse at 50% 42%, #ffe0e8 0%, #ffc3d2 42%, #f78fb0 100%);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    transition: opacity 0.5s ease, backdrop-filter 0.5s ease, visibility 0.5s ease;
-}
-
-#site-loading.is-hidden {
     opacity: 0;
-    backdrop-filter: blur(0);
-    -webkit-backdrop-filter: blur(0);
     visibility: hidden;
     pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .has-site-loading #site-loading {
+        display: flex;
+    }
+
+    .is-site-loading #site-loading {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
 }
 
 .sl-scene {
+    --ground-y: 241px;
     position: relative;
     width: 280px;
-    height: 290px;
+    height: 260px;
 }
 
 // ---- 黑云（4px 小颗粒像素块，云宽 = 雨宽 88px）----
@@ -802,7 +806,6 @@ h1, h2, h3, h4 {
     top: 8px;
     width: 4px;
     height: 4px;
-    background: #131313;
     box-shadow:
         40px 0px 0 #131313, 44px 0px 0 #131313,
         36px 4px 0 #131313, 40px 4px 0 #131313, 44px 4px 0 #131313, 48px 4px 0 #131313,
@@ -828,7 +831,7 @@ h1, h2, h3, h4 {
     left: calc(50% - 44px);
     top: 52px;
     width: 88px;
-    height: 213px;
+    height: calc(var(--ground-y) - 52px);
 }
 
 .sl-rain i {
@@ -846,7 +849,7 @@ h1, h2, h3, h4 {
     0%   { transform: translate(0, 0); opacity: 0; }
     8%   { opacity: 0.9; }
     90%  { opacity: 0.5; }
-    100% { transform: translate(20px, 203px); opacity: 0.15; }
+    100% { transform: translate(20px, calc(var(--ground-y) - 62px)); opacity: 0.15; }
 }
 
 .sl-rain i:nth-child(1)  { left: 8px;  animation-delay: -0.05s; }
@@ -866,7 +869,7 @@ h1, h2, h3, h4 {
 .sl-ground {
     position: absolute;
     left: 50%;
-    top: 241px;
+    top: var(--ground-y);
     transform: translateX(-50%);
     width: 160px;
     height: 4px;
@@ -874,24 +877,14 @@ h1, h2, h3, h4 {
     box-shadow: 0 6px 0 rgba(19, 19, 19, 0.25);
 }
 
-// ---- 像素小人：白脸黑像素眼 + 上翘猫耳 + 随风飘动的黑斗篷 ----
+// 60px 宽的同一坐标系：头、脸、斗篷和双腿都以 x=30px 为中心。
 .sl-kid {
     position: absolute;
-    left: 50%;
-    top: 138px;
-    width: 44px;
-    height: 94px;
-    margin-left: -22px;
-}
-
-// ---- 像素小人：大头短腿萝莉，3px 小颗粒拼块，头窄身宽 ----
-.sl-kid {
-    position: absolute;
-    left: calc(50% + 20px);
-    top: 181px;
+    left: calc(50% + 10px);
+    top: calc(var(--ground-y) - 66px);
     width: 60px;
-    height: 84px;
-    margin-left: -30px;
+    height: 66px;
+    transform: translateX(-50%);
 }
 
 // 头：黑色像素头（48x30），M 形猫耳内嵌头顶、不超出头范围
@@ -901,7 +894,6 @@ h1, h2, h3, h4 {
     top: 0;
     width: 3px;
     height: 3px;
-    background: #131313;
     box-shadow:
         9px 0 0 #131313, 12px 0 0 #131313, 33px 0 0 #131313, 36px 0 0 #131313,
         9px 3px 0 #131313, 12px 3px 0 #131313, 33px 3px 0 #131313, 36px 3px 0 #131313,
@@ -942,7 +934,7 @@ h1, h2, h3, h4 {
 .sl-cloak {
     position: absolute;
     top: 30px;
-    left: 10px;
+    left: 0;
     width: 60px;
     height: 36px;
     background: #101010;
@@ -953,7 +945,7 @@ h1, h2, h3, h4 {
 @keyframes sl-cloak-flap {
     0%, 100% { clip-path: polygon(18px 0, 42px 0, 42px 3px, 45px 3px, 45px 6px, 48px 6px, 48px 9px, 51px 9px, 51px 12px, 54px 12px, 54px 15px, 57px 15px, 57px 18px, 60px 18px, 60px 36px, 0 36px, 0 18px, 3px 18px, 3px 15px, 6px 15px, 6px 12px, 9px 12px, 9px 9px, 12px 9px, 12px 6px, 15px 6px, 15px 3px, 18px 3px); }
     33%      { clip-path: polygon(18px 0, 42px 0, 42px 3px, 45px 3px, 45px 6px, 48px 6px, 48px 9px, 51px 9px, 51px 12px, 54px 12px, 54px 15px, 57px 15px, 57px 18px, 60px 18px, 60px 36px, 8px 36px, 4px 30px, 3px 24px, 3px 18px, 3px 15px, 6px 15px, 6px 12px, 9px 12px, 9px 9px, 12px 9px, 12px 6px, 15px 6px, 15px 3px, 18px 3px); }
-    66%      { clip-path: polygon(18px 0, 42px 0, 42px 3px, 45px 3px, 45px 6px, 48px 6px, 48px 9px, 51px 9px, 51px 12px, 54px 12px, 54px 15px, 57px 15px, 57px 18px, 60px 18px, 60px 36px, 52px 36px, 56px 30px, 57px 24px, 57px 18px, 0 18px, 3px 18px, 3px 15px, 6px 15px, 6px 12px, 9px 12px, 9px 9px, 12px 9px, 12px 6px, 15px 6px, 15px 3px, 18px 3px); }
+    66%      { clip-path: polygon(18px 0, 42px 0, 42px 3px, 45px 3px, 45px 6px, 48px 6px, 48px 9px, 51px 9px, 51px 12px, 54px 12px, 54px 15px, 57px 15px, 57px 24px, 56px 30px, 52px 36px, 0 36px, 0 18px, 3px 18px, 3px 15px, 6px 15px, 6px 12px, 9px 12px, 9px 9px, 12px 9px, 12px 6px, 15px 6px, 15px 3px, 18px 3px); }
 }
 
 // 腿：8px 宽短腿，居中贴斗篷底，三帧姿态下都被斗篷盖住
@@ -965,21 +957,8 @@ h1, h2, h3, h4 {
     background: #0b0b0b;
 }
 
-.sl-leg-l { left: 22px; }
-.sl-leg-r { left: 32px; }
-
-// 减动效偏好：云静止，但雨和斗篷照常飘动
-@media (prefers-reduced-motion: reduce) {
-    #site-loading {
-        backdrop-filter: blur(0);
-        -webkit-backdrop-filter: blur(0);
-        transition: opacity 0.3s ease, visibility 0.3s ease;
-    }
-
-    .sl-cloud {
-        animation: none;
-    }
-}
+.sl-leg-l { left: 21px; }
+.sl-leg-r { left: 31px; }
 
 figure {
     margin: 1.5rem auto;
