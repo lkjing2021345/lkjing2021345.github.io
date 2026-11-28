@@ -1,0 +1,24 @@
+{{- /* Keep Hugo's figure parameters while routing the image through the same pipeline. */ -}}
+<figure{{ with .Get "class" }} class="{{ . }}"{{ end }}>
+    {{- with .Get "link" -}}
+        <a href="{{ . }}"{{ with $.Get "target" }} target="{{ . }}"{{ end }}{{ with $.Get "rel" }} rel="{{ . }}"{{ end }}>
+    {{- end -}}
+    {{- $image := partial "blog-image/resolve.html" (dict "Src" (.Get "src") "Page" .Page) -}}
+    {{- $alt := or (.Get "alt") (.Get "caption" | default "" | markdownify | plainify) (.Get "title") -}}
+    {{- partial "blog-image/responsive.html" (dict
+        "Image" $image
+        "Attributes" (dict "alt" $alt "width" (.Get "width") "height" (.Get "height") "loading" (.Get "loading" | default "lazy") "decoding" "async")
+    ) -}}
+    {{- if .Get "link" }}</a>{{ end -}}
+    {{- if or (.Get "title") (.Get "caption") (.Get "attr") -}}
+        <figcaption>
+            {{- with .Get "title" }}<h4>{{ . }}</h4>{{ end -}}
+            {{- if or (.Get "caption") (.Get "attr") -}}
+                <p>{{ .Get "caption" | default "" | markdownify }}
+                {{- with .Get "attrlink" }} <a href="{{ . }}">{{ end -}}
+                {{- .Get "attr" | default "" | markdownify -}}
+                {{- if .Get "attrlink" }}</a>{{ end }}</p>
+            {{- end -}}
+        </figcaption>
+    {{- end -}}
+</figure>

@@ -42,9 +42,10 @@ export default (container: HTMLElement) => {
         let isNewLineImage = paragraph.classList.contains('no-text');
         if (!isNewLineImage) continue;
 
-        const hasLink = img.parentElement!.tagName == 'A';
+        const media = img.closest('picture') ?? img;
+        const hasLink = media.parentElement!.tagName == 'A';
 
-        let el: HTMLElement = img;
+        let el: HTMLElement = media;
         /// Wrap image with figure tag, with flex-grow and flex-basis values extracted from img's data attributes
         const figure = document.createElement('figure');
         figure.classList.add('gallery-image');
@@ -53,7 +54,7 @@ export default (container: HTMLElement) => {
 
         if (hasLink) {
             /// Wrap <a> if it exists
-            el = img.parentElement!;
+            el = media.parentElement!;
             el.classList.add('image-link');
             el.setAttribute('data-pswp-width', img.getAttribute('width')!);
             el.setAttribute('data-pswp-height', img.getAttribute('height')!);
@@ -64,8 +65,8 @@ export default (container: HTMLElement) => {
             a.setAttribute('target', '_blank');
             a.setAttribute('data-pswp-width', img.getAttribute('width')!);
             a.setAttribute('data-pswp-height', img.getAttribute('height')!);
-            img.parentNode!.insertBefore(a, img);
-            a.appendChild(img);
+            media.parentNode!.insertBefore(a, media);
+            a.appendChild(media);
             el = a;
         }
 
@@ -73,13 +74,12 @@ export default (container: HTMLElement) => {
         figure.appendChild(el);
 
         /// Add figcaption if it exists
-        let caption = img.getAttribute('alt');
-        if (img.getAttribute('data-title-escaped')) {
-            caption = unescapeHtml(img.getAttribute('data-title-escaped')!);
-        }
-        if (caption) {
+        const caption = img.getAttribute('alt');
+        const title = img.getAttribute('data-title-escaped');
+        if (caption || title) {
             const figcaption = document.createElement('figcaption');
-            figcaption.innerHTML = caption;
+            if (title) figcaption.innerHTML = unescapeHtml(title);
+            else figcaption.textContent = caption;
             figure.appendChild(figcaption);
         }
     }

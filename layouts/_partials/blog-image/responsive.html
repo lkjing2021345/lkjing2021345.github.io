@@ -1,0 +1,35 @@
+{{- /* Keep img.src as the original for browsers without WebP and the gallery. */ -}}
+{{- $image := .Image -}}
+{{- $attrs := .Attributes -}}
+{{- $config := site.Params.imageProcessing.content -}}
+{{- $webp := slice -}}
+{{- $native := slice -}}
+{{- if and $image.resource $config.enabled $config.widths -}}
+    {{- with try (partial "blog-image/variants.html" $image) -}}
+        {{- with .Value -}}
+            {{- $webp = .webp -}}
+            {{- $native = .native -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $sizes := "(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 75vw, (max-width: 1279px) 60vw, 980px" -}}
+{{- if eq (index $attrs "loading") "lazy" -}}
+    {{- $sizes = printf "auto, %s" $sizes -}}
+{{- end -}}
+{{- if $native -}}
+    {{- $attrs = merge $attrs (dict "srcset" (delimit $native ", ") "sizes" $sizes) -}}
+{{- end -}}
+{{- if $webp -}}
+<picture><source type="image/webp" srcset="{{ delimit $webp ", " }}" sizes="{{ $sizes }}">
+{{- end -}}
+{{- $width := or (index $attrs "width") $image.width -}}
+{{- $height := or (index $attrs "height") $image.height -}}
+<img src="{{ $image.src }}" alt="{{ index $attrs "alt" }}"
+    {{- with $width }} width="{{ . }}"{{ end -}}
+    {{- with $height }} height="{{ . }}"{{ end -}}
+    {{- range $key, $value := $attrs -}}
+        {{- if and $value (not (in (slice "alt" "width" "height") $key)) -}}
+            {{- printf ` %s="%s"` $key (string $value | htmlEscape) | safeHTMLAttr -}}
+        {{- end -}}
+    {{- end -}}>
+{{- if $webp }}</picture>{{ end -}}

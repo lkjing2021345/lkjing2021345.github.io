@@ -6,6 +6,17 @@ canonifyURLs = false
 relativeURLs = false
 theme = "stack"
 
+# Keep the original URLs and make pasted images available to Hugo's image pipeline.
+[[module.mounts]]
+    source = "assets"
+    target = "assets"
+[[module.mounts]]
+    source = "static/img"
+    target = "assets/blog-static/img"
+[[module.mounts]]
+    source = "static/illustration"
+    target = "assets/blog-static/illustration"
+
 [markup.tableOfContents]
     startLevel = 1
     endLevel = 6
@@ -16,6 +27,8 @@ theme = "stack"
 
 [params]
   favicon = "/img/avatar.jpg"
+  [params.imageProcessing.content]
+    widths = [480, 960, 1600]
   [params.sidebar]
     avatar = "/img/avatar.jpg"
     subtitle = "网络安全爱好者"

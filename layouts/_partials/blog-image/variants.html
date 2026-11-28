@@ -1,0 +1,33 @@
+{{- $image := . -}}
+{{- $widths := slice -}}
+{{- range sort site.Params.imageProcessing.content.widths -}}
+    {{- $widths = $widths | append (math.Min . $image.width | int) -}}
+{{- end -}}
+{{- $widths = uniq $widths -}}
+{{- $options := "webp lossy q82" -}}
+{{- if eq $image.resource.MediaType.Type "image/png" -}}
+    {{- $options = "webp lossless" -}}
+{{- end -}}
+{{- $webp := slice -}}
+{{- $native := slice -}}
+{{- $allSmaller := true -}}
+{{- range $widths -}}
+    {{- $original := $image.resource -}}
+    {{- if lt . $image.width -}}
+        {{- $original = $original.Resize (printf "%dx" .) -}}
+    {{- end -}}
+    {{- $candidate := $image.resource.Resize (printf "%dx %s" . $options) -}}
+    {{- $allSmaller = and $allSmaller (lt (len $candidate.Content) (len $original.Content)) -}}
+    {{- $webp = $webp | append (dict "resource" $candidate "width" .) -}}
+    {{- $native = $native | append (dict "resource" $original "width" .) -}}
+{{- end -}}
+{{- /* Publish one complete set; only prefer WebP if it saves bytes at every width. */ -}}
+{{- $srcset := slice -}}
+{{- range cond $allSmaller $webp $native -}}
+    {{- $src := $image.src -}}
+    {{- if or $allSmaller (lt .width $image.width) -}}
+        {{- $src = .resource.RelPermalink -}}
+    {{- end -}}
+    {{- $srcset = $srcset | append (printf "%s %dw" $src .width) -}}
+{{- end -}}
+{{- return (dict (cond $allSmaller "webp" "native") $srcset) -}}

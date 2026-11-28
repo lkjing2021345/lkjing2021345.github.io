@@ -64,6 +64,8 @@ summary = '一句话摘要'         # 可选
 
 图片放 `static/img/`，正文里用 `/img/文件名` 引用（`static/` 本身不会出现在 URL 里）。
 
+Hugo 预览和 GitHub Actions 构建时会自动处理本地 PNG/JPEG，不需要手动转格式或改链接。文章封面、Markdown 图片和 `figure` 插图按需生成 480、960、1600px 宽度的版本（不放大原图），浏览器按需下载。PNG 尝试使用无损 WebP；如果没有比同尺寸原格式更小，就用原格式的响应式版本。原文件和原始 URL 保持不变；GIF、SVG 和外链不转换。
+
 **方式一：命令行复制 + 自动生成 Markdown**
 
 ```bash

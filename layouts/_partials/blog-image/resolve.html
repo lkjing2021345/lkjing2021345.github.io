@@ -1,0 +1,25 @@
+{{- /* Resolve local Markdown images, figure sources, and covers without changing public URLs. */ -}}
+{{- $src := replaceRE `^(\./|\.\./)*static/` "/" .Src -}}
+{{- $url := urls.Parse $src -}}
+{{- $result := dict "src" $src -}}
+{{- if and (not $url.IsAbs) (not $url.Host) $url.Path -}}
+    {{- $resource := false -}}
+    {{- if hasPrefix $url.Path "/" -}}
+        {{- $resource = resources.Get (printf "blog-static%s" $url.Path) -}}
+        {{- if $resource -}}
+            {{- $result = dict "src" (relURL (strings.TrimPrefix "/" $url.String)) -}}
+        {{- end -}}
+    {{- else -}}
+        {{- with or (.Page.Resources.Get $url.Path) (resources.Get $url.Path) -}}
+            {{- $resource = . -}}
+            {{- $result = dict "src" .RelPermalink -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with $resource -}}
+        {{- /* Restrict conversion to JPEG/PNG so GIF and SVG stay untouched. */ -}}
+        {{- if and (in (slice "image/png" "image/jpeg") .MediaType.Type) (reflect.IsImageResourceProcessable .) -}}
+            {{- $result = merge $result (dict "resource" . "width" .Width "height" .Height) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $result -}}

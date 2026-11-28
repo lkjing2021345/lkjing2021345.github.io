@@ -1,0 +1,15 @@
+{{- $page := .Page -}}
+<header class="article-header">
+    {{- with $page.Params.image }}
+    <div class="article-image">
+        <a href="{{ $page.RelPermalink }}">
+            {{- $image := partial "blog-image/resolve.html" (dict "Src" . "Page" $page) -}}
+            {{- partial "blog-image/responsive.html" (dict
+                "Image" $image
+                "Attributes" (dict "alt" (printf "%s — 封面" $page.Title) "loading" "lazy" "decoding" "async")
+            ) -}}
+        </a>
+    </div>
+    {{- end }}
+    {{ partial "article/components/details" . }}
+</header>
