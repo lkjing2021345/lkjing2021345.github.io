@@ -1,50 +1,19 @@
-// Custom TypeScript — 代码块复制按钮 & 语言标签
-// 注意：主题自带 copyCodeButton，这里用自定义的按钮覆盖
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-const highlights = document.querySelectorAll('.article-content div.highlight');
-const copyText = '<复制>';
-const copiedText = '<已复制>';
-
-highlights.forEach(highlight => {
-    // 避免重复添加
-    if (highlight.querySelector('.copyCodeButton')) return;
-
-    const copyButton = document.createElement('button');
-    copyButton.innerHTML = copyText;
-    copyButton.classList.add('copyCodeButton');
-    highlight.appendChild(copyButton);
-
-    const codeBlock = highlight.querySelector('code[data-lang]');
-    if (!codeBlock) return;
-
-    const lang = codeBlock.getAttribute('data-lang');
-
-    copyButton.addEventListener('click', () => {
-        navigator.clipboard.writeText(codeBlock.textContent)
-            .then(() => {
-                copyButton.textContent = copiedText;
-                setTimeout(() => {
-                    copyButton.textContent = copyText;
-                }, 1000);
-            })
-            .catch(err => {
-                console.log('Copy failed', err);
-            });
+const backToTop = document.getElementById('back-to-top');
+if (backToTop) {
+    const updateBackToTop = () => backToTop.classList.toggle('show', window.scrollY > 400);
+    window.addEventListener('scroll', updateBackToTop, { passive: true });
+    updateBackToTop();
+    backToTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
     });
-});
+}
 
 // ============================================================
 // 樱花背景动画 —— 盛开的樱花飘落：光标碰触时加速旋转
 // ============================================================
 (() => {
-    declare global {
-        interface Window {
-            __petalDebug?: { spinHits: number; petalCount: number };
-        }
-    }
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     interface Petal {
         x: number;
         y: number;
@@ -68,7 +37,7 @@ highlights.forEach(highlight => {
 
     const canvas = document.createElement('canvas');
     canvas.id = 'petal-canvas';
-    document.body.appendChild(canvas);
+    canvas.setAttribute('aria-hidden', 'true');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -78,9 +47,6 @@ highlights.forEach(highlight => {
     let petals: Petal[] = [];
     let pointerX: number | undefined;
     let pointerY: number | undefined;
-
-    // 调试计数（可在浏览器控制台查看，排查交互问题）
-    window.__petalDebug = { spinHits: 0, petalCount: 0 };
 
     const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
 
@@ -113,10 +79,9 @@ highlights.forEach(highlight => {
         canvas.style.height = height + 'px';
 
         // 按视口面积调整花瓣数量
-        const target = Math.min(45, Math.max(25, Math.floor((width * height) / 30000)));
+        const target = Math.min(45, Math.max(10, Math.floor((width * height) / 30000)));
         while (petals.length < target) petals.push(createPetal());
         if (petals.length > target) petals.length = target;
-        window.__petalDebug!.petalCount = petals.length;
     }
 
     // 单瓣：盛开的泪滴形花瓣 + 径向渐变 + 叶脉
@@ -163,7 +128,8 @@ highlights.forEach(highlight => {
         ctx.globalAlpha = 1;
     }
 
-    let last = performance.now();
+    let last = 0;
+    let animationId = 0;
 
     function frame(now: number) {
         const dt = Math.min((now - last) / 1000, 0.05);
@@ -172,9 +138,6 @@ highlights.forEach(highlight => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.save();
         ctx.scale(dpr, dpr);
-
-        // 减动效偏好：环境飘落更慢更稳，但交互（旋转）保留
-        const ambient = reduceMotion ? 0.35 : 1;
 
         for (const p of petals) {
             p.t += dt;
@@ -185,18 +148,17 @@ highlights.forEach(highlight => {
                 const dy = p.y - pointerY;
                 const threshold = Math.max(p.r * 3, 36);
                 if (dx * dx + dy * dy <= threshold * threshold) {
-                    p.spinBoost = reduceMotion ? 5 : 14 + Math.random() * 4;
-                    window.__petalDebug!.spinHits++;
+                    p.spinBoost = 14 + Math.random() * 4;
                 }
             }
 
             // 旋转加速指数衰减回常态
-            p.spinBoost *= Math.exp(-(reduceMotion ? 2.5 : 1.5) * dt);
+            p.spinBoost *= Math.exp(-1.5 * dt);
             p.rotation += (p.rotSpeed + p.spinBoost) * dt;
 
             // 飘落 + 左右摆动
-            p.y += p.fallSpeed * ambient * dt;
-            p.x += Math.sin(p.t * p.swaySpeed + p.phase) * p.swayAmp * ambient * dt;
+            p.y += p.fallSpeed * dt;
+            p.x += Math.sin(p.t * p.swaySpeed + p.phase) * p.swayAmp * dt;
 
             // 飘出屏幕后回到顶部
             if (p.y - p.r > height) {
@@ -215,16 +177,15 @@ highlights.forEach(highlight => {
         }
 
         ctx.restore();
-        requestAnimationFrame(frame);
+        animationId = requestAnimationFrame(frame);
     }
 
-    // ---- 指针跟踪：多事件兜底，保证交互稳定 ----
+    // ---- 指针跟踪 ----
     function trackPointer(x: number, y: number) {
         pointerX = x;
         pointerY = y;
     }
-    window.addEventListener('pointermove', (e) => trackPointer(e.clientX, e.clientY));
-    window.addEventListener('mousemove', (e) => trackPointer(e.clientX, e.clientY));
+    window.addEventListener('pointermove', (e) => trackPointer(e.clientX, e.clientY), { passive: true });
     window.addEventListener('pointerdown', (e) => trackPointer(e.clientX, e.clientY));
     document.addEventListener('pointerleave', () => {
         pointerX = undefined;
@@ -235,20 +196,31 @@ highlights.forEach(highlight => {
         pointerY = undefined;
     });
 
-    // ---- 返回顶部按钮 ----
-    const backToTop = document.getElementById('back-to-top');
-    if (backToTop) {
-        const updateBackToTop = () => backToTop.classList.toggle('show', window.scrollY > 400);
-        window.addEventListener('scroll', updateBackToTop, { passive: true });
-        updateBackToTop();
-        backToTop.addEventListener('click', () => {
-            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-        });
+    function syncAnimation() {
+        if (document.hidden || reduceMotion.matches) {
+            cancelAnimationFrame(animationId);
+            animationId = 0;
+            if (reduceMotion.matches && canvas.isConnected) {
+                canvas.remove();
+                canvas.width = canvas.height = 0;
+            }
+            return;
+        }
+        if (animationId) return;
+        if (!canvas.isConnected) {
+            document.body.appendChild(canvas);
+            resize();
+        }
+        last = performance.now();
+        animationId = requestAnimationFrame(frame);
     }
 
-    resize();
-    window.addEventListener('resize', resize);
-    requestAnimationFrame(frame);
+    window.addEventListener('resize', () => {
+        if (canvas.isConnected) resize();
+    });
+    document.addEventListener('visibilitychange', syncAnimation);
+    reduceMotion.addEventListener('change', syncAnimation);
+    syncAnimation();
 })();
 
 // ============================================================

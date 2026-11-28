@@ -4,9 +4,8 @@
 
 <!-- Live2D 看板娘：跟随光标 + 点击说话 -->
 <div id="oml2d"></div>
-<script src="https://cdn.jsdelivr.net/npm/oh-my-live2d@0.19.3/dist/index.min.js" defer></script>
 <script>
-    window.addEventListener('DOMContentLoaded', function () {
+    function initLive2D() {
         const loader = window.loadOml2d || (window.OML2D && window.OML2D.loadOml2d);
         if (typeof loader !== 'function') return;
         const words = [
@@ -83,5 +82,21 @@
         } catch (e) {
             console.error('Live2D init failed:', e);
         }
-    });
+    }
+
+    function loadLive2D() {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/oh-my-live2d@0.19.3/dist/index.min.js';
+        script.addEventListener('load', initLive2D, { once: true });
+        document.head.appendChild(script);
+    }
+
+    window.addEventListener('load', () => {
+        if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(loadLive2D, { timeout: 1500 });
+        } else {
+            setTimeout(loadLive2D, 0);
+        }
+    }, { once: true });
 </script>

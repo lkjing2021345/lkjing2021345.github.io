@@ -27,7 +27,7 @@ theme = "stack"
   [params.article]
     toc = true
     readingTime = true
-    math = true
+     math = false # 需要 KaTeX 的文章在 front matter 中设置 math = true
     katex = [
       { command = "\\text", arg = "1" },
       { command = "\\tilde", arg = "1" },

@@ -516,6 +516,7 @@ html[data-scheme="dark"] ::-webkit-scrollbar-thumb:hover {
     justify-content: center;
     color: #e88aa0;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
     transform: translateY(10px);
     transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
@@ -524,6 +525,7 @@ html[data-scheme="dark"] ::-webkit-scrollbar-thumb:hover {
 
 #back-to-top.show {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
     transform: translateY(0);
 }

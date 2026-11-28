@@ -33,11 +33,8 @@ let Stack = {
     }
 }
 
-window.addEventListener('load', () => {
-    setTimeout(function () {
-        Stack.init();
-    }, 0);
-})
+// The deferred bundle runs after parsing; controls don't need to wait for images.
+Stack.init();
 
 declare global {
     interface Window {
