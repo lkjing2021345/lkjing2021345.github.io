@@ -10,6 +10,10 @@ theme = "stack"
     startLevel = 1
     endLevel = 6
 
+[markup.highlight]
+    # Stack 根据明暗主题为 Chroma 类名设置配色。
+    noClasses = false
+
 [params]
   favicon = "/img/avatar.jpg"
   [params.sidebar]

@@ -14,11 +14,13 @@
     --article-font-size: 2.0rem;
     --article-line-height: 1.8;
     --code-background-color: #e6e6e6;
-    --code-text-color: #91d0fa;
+    --code-text-color: #235c80;
+    --article-link-color: #236593;
 
     &[data-scheme="dark"] {
         --code-background-color: #3a3a3a;
         --code-text-color: #91d0fa;
+        --article-link-color: #a8d8fa;
     }
 }
 
@@ -66,7 +68,7 @@ a {
     }
 
     &.link {
-        color: #4288b9ad;
+        color: var(--article-link-color);
         font-weight: 600;
         padding: 0 2px;
         text-decoration: none;
@@ -82,7 +84,7 @@ code {
     word-break: break-all;
 }
 
-// 行内代码：蓝字 #91D0FA + 灰底 #E6E6E6 + 继承正文字体（仅行内，不影响代码块）
+// 行内代码：使用当前主题的蓝字和底色（不影响代码块）
 .article-content code:not(pre code) {
     color: var(--code-text-color);
     background-color: var(--code-background-color);
@@ -148,15 +150,14 @@ code {
 // =============================================
 // 6. 代码块样式
 // =============================================
-.highlight {
-    max-width: 102% !important;
+.article-content .highlight {
+    width: 100%;
     background-color: var(--pre-background-color);
     padding: var(--card-padding);
     position: relative;
     border-radius: 20px;
-    margin-left: -7px !important;
-    margin-right: -12px;
-    box-shadow: var(--shadow-l1) !important;
+    margin-inline: 0;
+    box-shadow: var(--shadow-l1);
 
     &:hover {
         .copyCodeButton {
@@ -170,7 +171,7 @@ code {
 
     pre {
         padding: 0;
-        margin: 0;
+        margin-inline: 0;
         width: auto;
     }
 }
@@ -442,10 +443,15 @@ html {
 // 18. 页面背景 —— 极淡的粉调渐变，与花瓣呼应
 // =============================================
 body {
+    color: var(--body-text-color);
     background: linear-gradient(180deg, #faf5f8 0%, #f5f5fa 100%);
 }
 
-[data-scheme="dark"] body {
+html[data-scheme="dark"] {
+    color-scheme: dark;
+}
+
+html[data-scheme="dark"] body {
     background: linear-gradient(180deg, #313135 0%, #303030 100%);
 }
 
@@ -481,11 +487,13 @@ body {
 // =============================================
 // 21. 暗色模式滚动条配色
 // =============================================
-[data-scheme="dark"] html ::-webkit-scrollbar-thumb {
+html[data-scheme="dark"]::-webkit-scrollbar-thumb,
+html[data-scheme="dark"] ::-webkit-scrollbar-thumb {
     background-color: #5a5a5f;
 }
 
-[data-scheme="dark"] html ::-webkit-scrollbar-thumb:hover {
+html[data-scheme="dark"]::-webkit-scrollbar-thumb:hover,
+html[data-scheme="dark"] ::-webkit-scrollbar-thumb:hover {
     background-color: #6e6e74;
 }
 
@@ -539,39 +547,29 @@ h1, h2, h3, h4 {
     line-height: var(--article-line-height);
 }
 
-.article-content h1,
-.article-content h2,
-.article-content h3,
-.article-content h4,
-.article-content h5 {
+.article-content :is(h1, h2, h3, h4, h5, h6) {
     font-weight: 700;
     position: relative;
-    border-left: none;
-    padding-left: 16px;
+    margin-inline-start: 0;
+    border-inline-start: none;
+    padding-inline-start: 16px;
+
+    a.header-anchor {
+        inset-inline-start: -1em;
+        width: 1em;
+    }
 }
 
 // 圆头黑条
-.article-content h1::before,
-.article-content h2::before,
-.article-content h3::before,
-.article-content h4::before,
-.article-content h5::before {
+.article-content :is(h1, h2, h3, h4, h5, h6)::before {
     content: '';
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     top: 0.2em;
     bottom: 0.2em;
     width: 4px;
     border-radius: 2px;
-    background: #000;
-}
-
-[data-scheme="dark"] .article-content h1::before,
-[data-scheme="dark"] .article-content h2::before,
-[data-scheme="dark"] .article-content h3::before,
-[data-scheme="dark"] .article-content h4::before,
-[data-scheme="dark"] .article-content h5::before {
-    background: #fff;
+    background: currentColor;
 }
 
 // 图片注解（"图 N:" 开头的标题）不显示黑条
@@ -601,11 +599,6 @@ h1, h2, h3, h4 {
 .article-content h5 {
     margin-top: 16px;
     margin-bottom: 12px;
-}
-
-// 正文内 TOC 已由右栏目录替代，隐藏
-.article-page .main-article .article-toc {
-    display: none;
 }
 
 // =============================================
@@ -999,8 +992,8 @@ figure {
 
     figcaption {
         margin-top: 0.5rem;
-        font-size: 0.85rem;
-        color: #777;
+        font-size: 1.4rem;
+        color: var(--card-text-color-secondary);
         text-align: center;
     }
 }
