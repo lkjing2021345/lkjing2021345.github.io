@@ -29,6 +29,9 @@ theme = "stack"
   favicon = "/img/avatar.jpg"
   [params.imageProcessing.content]
     widths = [480, 960, 1600]
+  [params.homeHero]
+    image = "/img/boqi.jpg"
+    tagline = "记录技术、好奇心与日常。"
   [params.sidebar]
     avatar = "/img/avatar.jpg"
     subtitle = "网络安全爱好者"

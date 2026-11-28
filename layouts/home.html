@@ -1,10 +1,28 @@
+{{ define "before-container" }}
+    {{- $paginator := partial "helper/paginator.html" . -}}
+    {{- if eq $paginator.PageNumber 1 -}}
+        {{- partial "home/hero.html" . -}}
+    {{- end -}}
+{{ end }}
+
 {{ define "main" }}
     {{- $paginator := partial "helper/paginator.html" . -}}
 
-    <section class="article-list">
-        {{ range $index, $element := $paginator.Pages }}
-            {{ partial "article-list/default" . }}
-        {{ end }}
+    <section id="latest-posts" class="home-journal" aria-labelledby="latest-title">
+        <header class="home-journal-heading">
+            <div>
+                <p class="home-eyebrow">THE JOURNAL</p>
+                <h2 id="latest-title">最近更新</h2>
+            </div>
+            {{- with .Site.GetPage "section" "post" }}
+                <a href="{{ .RelPermalink }}">全部文章 <span aria-hidden="true">↗</span></a>
+            {{- end }}
+        </header>
+        <div class="home-journal-grid">
+            {{ range $paginator.Pages }}
+                {{ partial "home/card.html" . }}
+            {{ end }}
+        </div>
     </section>
 
     {{- partial "pagination.html" . -}}

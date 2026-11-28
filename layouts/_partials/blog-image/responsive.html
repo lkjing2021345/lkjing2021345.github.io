@@ -12,7 +12,7 @@
         {{- end -}}
     {{- end -}}
 {{- end -}}
-{{- $sizes := "(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 75vw, (max-width: 1279px) 60vw, 980px" -}}
+{{- $sizes := .Sizes | default "(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 75vw, (max-width: 1279px) 60vw, 980px" -}}
 {{- if eq (index $attrs "loading") "lazy" -}}
     {{- $sizes = printf "auto, %s" $sizes -}}
 {{- end -}}

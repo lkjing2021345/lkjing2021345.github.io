@@ -1,0 +1,21 @@
+<article class="home-post{{ if not .Params.image }} home-post--text{{ end }}">
+    {{- with .Params.image }}
+        <div class="home-post-art" aria-hidden="true">
+            {{- $image := partial "blog-image/resolve.html" (dict "Src" . "Page" $) -}}
+            {{- partial "blog-image/responsive.html" (dict
+                "Image" $image
+                "Sizes" "(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 38vw, 340px"
+                "Attributes" (dict "alt" "" "loading" "lazy" "decoding" "async")
+            ) -}}
+        </div>
+    {{- end }}
+    <div class="home-post-copy">
+        <p class="home-post-meta">
+            {{- with index (.GetTerms "categories") 0 }}<span>{{ .LinkTitle }}</span>{{ end }}
+            {{- if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ end }}
+        </p>
+        <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+        {{- with .Summary | plainify | htmlUnescape | strings.Truncate 96 }}<p class="home-post-summary">{{ . }}</p>{{ end }}
+        <span class="home-post-arrow" aria-hidden="true">↗</span>
+    </div>
+</article>

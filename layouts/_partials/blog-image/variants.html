@@ -4,7 +4,7 @@
     {{- $widths = $widths | append (math.Min . $image.width | int) -}}
 {{- end -}}
 {{- $widths = uniq $widths -}}
-{{- $options := "webp lossy q82" -}}
+{{- $options := "webp lossy q78" -}}
 {{- if eq $image.resource.MediaType.Type "image/png" -}}
     {{- $options = "webp lossless" -}}
 {{- end -}}

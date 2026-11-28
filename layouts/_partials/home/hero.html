@@ -1,0 +1,26 @@
+{{- $hero := .Site.Params.homeHero -}}
+<section class="home-hero" aria-labelledby="home-title">
+    {{- with $hero.image }}
+        <div class="home-hero-art" aria-hidden="true">
+            {{- $image := partial "blog-image/resolve.html" (dict "Src" . "Page" $) -}}
+            {{- partial "blog-image/responsive.html" (dict
+                "Image" $image
+                "Sizes" "100vw"
+                "Attributes" (dict "alt" "" "fetchpriority" "high" "loading" "eager" "decoding" "async")
+            ) -}}
+        </div>
+    {{- end }}
+    <div class="home-hero-inner">
+        <nav class="home-hero-nav" aria-label="首页快捷导航">
+            {{- range .Site.Menus.main -}}
+                {{- if ne .URL "/" }}<a href="{{ .URL | relURL }}">{{ .Name }}</a>{{ end -}}
+            {{- end -}}
+        </nav>
+        <div class="home-hero-copy">
+            <p class="home-eyebrow">PERSONAL BLOG</p>
+            <h1 id="home-title">{{ .Site.Title }}</h1>
+            {{- with $hero.tagline }}<p class="home-hero-tagline">{{ . }}</p>{{ end }}
+            <a class="home-hero-read" href="#latest-posts">向下阅读 <span aria-hidden="true">↓</span></a>
+        </div>
+    </div>
+</section>
